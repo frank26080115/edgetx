@@ -9,7 +9,7 @@ option(BIND_KEY "Enable bind button" OFF)
 option(BLUETOOTH "FrSky BT module support" OFF)
 option(RGBLEDS "WS2812 addressable LED support" OFF)
 
-set(USE_RTC_CLOCK YES)
+set(USE_RTC_CLOCK NO)
 set(HARDWARE_EXTERNAL_MODULE YES)
 set(TARGET_DIR taranis)
 
