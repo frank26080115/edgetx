@@ -2008,6 +2008,20 @@ void getMixSrcRange(const int source, int16_t & valMin, int16_t & valMax, LcdFla
     if (flags)
       *flags |= TIMEHOUR;
   }
+  else if (asrc >= MIXSRC_FIRST_PERIODIC_UPCNT && asrc <= MIXSRC_LAST_PERIODIC_UPCNT) {
+    valMin = 0;
+    valMax = 10000;
+    switch (asrc) {
+      case MIXSRC_PERIODIC_UPCNT_10S:  valMax = 10000; break;
+      case MIXSRC_PERIODIC_UPCNT_5S:   valMax = 5000; break;
+      case MIXSRC_PERIODIC_UPCNT_3S:   valMax = 3000; break;
+      case MIXSRC_PERIODIC_UPCNT_2S:   valMax = 2000; break;
+      case MIXSRC_PERIODIC_UPCNT_1HZ:  valMax = 1000; break;
+      case MIXSRC_PERIODIC_UPCNT_2HZ:  valMax = 500; break;
+      case MIXSRC_PERIODIC_UPCNT_5HZ:  valMax = 200; break;
+      case MIXSRC_PERIODIC_UPCNT_10HZ: valMax = 100; break;
+    }
+  }
   else {
     valMax = 30000;
     valMin = -valMax;

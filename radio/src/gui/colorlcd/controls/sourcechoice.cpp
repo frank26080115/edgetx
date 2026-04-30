@@ -96,6 +96,8 @@ class SourceChoiceMenuToolbar : public MenuToolbar
       addButton(STR_CHAR_TELEMETRY, MIXSRC_FIRST_TELEM, MIXSRC_LAST_TELEM,
                 nullptr, STR_MENU_TELEMETRY);
 
+    addButton(nullptr, MIXSRC_FIRST_PERIODIC_UPCNT, MIXSRC_LAST_PERIODIC_UPCNT, nullptr, STR_MENU_PERIODIC_UPCNT);
+
     if ((nxtBtnPos > filterColumns) && choice->isValueAvailable &&
         choice->isValueAvailable(0))
       addButton(STR_SELECT_MENU_CLR, 0, 0, nullptr, nullptr, true);

@@ -287,6 +287,7 @@ static struct sourceAvailableCheck sourceChecks[] = {
   { MIXSRC_FIRST_TIMER, MIXSRC_LAST_TIMER, SRC_TIMER, isSourceTimerAvailable },
   { MIXSRC_FIRST_TELEM, MIXSRC_LAST_TELEM, SRC_TELEM, isSourceTelemAvailable },
   { MIXSRC_FIRST_TELEM, MIXSRC_LAST_TELEM, SRC_TELEM_COMP, isSourceTelemCompAvailable },
+  { MIXSRC_FIRST_PERIODIC_UPCNT, MIXSRC_LAST_PERIODIC_UPCNT, SRC_PERIODIC_UPCNT, sourceIsAvailable },
   { MIXSRC_NONE, MIXSRC_NONE, SRC_NONE, sourceIsAvailable },
 };
 

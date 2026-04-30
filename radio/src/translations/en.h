@@ -204,6 +204,7 @@
 #define TR_SRC_TIME                    "Time"
 #define TR_SRC_GPS                     "GPS"
 #define TR_SRC_TIMER                   "Tmr"
+#define TR_SRC_PERIODIC_UPCNT          "PTm"
 
 #define TR_VTMRMODES                   "OFF","ON","Strt","THs","TH%","THt"
 #define TR_VTRAINER_MASTER_OFF         "OFF"
@@ -1175,6 +1176,7 @@
 #define TR_MENU_CHANNELS               STR_CHAR_CHANNEL "Channels"
 #define TR_MENU_GVARS                  STR_CHAR_SLIDER "GVars"
 #define TR_MENU_TELEMETRY              STR_CHAR_TELEMETRY "Telemetry"
+#define TR_MENU_PERIODIC_UPCNT         "Periodic Upcounter"
 #define TR_MENU_DISPLAY                "DISPLAY"
 #define TR_MENU_OTHER                  "Other"
 #define TR_MENU_INVERT                 "Invert"

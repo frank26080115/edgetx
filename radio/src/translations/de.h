@@ -202,6 +202,7 @@
 #define TR_SRC_TIME                    "Time"
 #define TR_SRC_GPS                     "GPS"
 #define TR_SRC_TIMER                   "Tmr"
+#define TR_SRC_PERIODIC_UPCNT          "PTm"
 
 #define TR_VTMRMODES                   "AUS","EIN","Strt","GSs","GS%","GSt"
 #define TR_VTRAINER_MASTER_OFF         "AUS"

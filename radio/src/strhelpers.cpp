@@ -768,6 +768,19 @@ char *getSourceString(char (&destRef)[L], mixsrc_t idx)
     } else {
       strAppendStringWithIndex(dest, STR_SRC_TIMER, idx + 1);
     }
+  } else if (idx <= MIXSRC_LAST_PERIODIC_UPCNT) {
+    const char *src_str;
+    switch (idx) {
+      case MIXSRC_PERIODIC_UPCNT_10S:  src_str = STR_SRC_PERIODIC_UPCNT "10s"; break;
+      case MIXSRC_PERIODIC_UPCNT_5S:   src_str = STR_SRC_PERIODIC_UPCNT "5s"; break;
+      case MIXSRC_PERIODIC_UPCNT_3S:   src_str = STR_SRC_PERIODIC_UPCNT "3s"; break;
+      case MIXSRC_PERIODIC_UPCNT_2S:   src_str = STR_SRC_PERIODIC_UPCNT "2s"; break;
+      case MIXSRC_PERIODIC_UPCNT_1HZ:  src_str = STR_SRC_PERIODIC_UPCNT "1Hz"; break;
+      case MIXSRC_PERIODIC_UPCNT_2HZ:  src_str = STR_SRC_PERIODIC_UPCNT "2Hz"; break;
+      case MIXSRC_PERIODIC_UPCNT_5HZ:  src_str = STR_SRC_PERIODIC_UPCNT "5Hz"; break;
+      case MIXSRC_PERIODIC_UPCNT_10HZ: src_str = STR_SRC_PERIODIC_UPCNT "10Hz"; break;
+    }
+    strncpy(dest, src_str, dest_len - 1);
   } else {
     idx -= MIXSRC_FIRST_TELEM;
     div_t qr = div((uint16_t)idx, 3);

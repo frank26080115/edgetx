@@ -206,6 +206,7 @@
 #define TR_SRC_TIME                    "Час"
 #define TR_SRC_GPS                     "GPS"	/* use english */
 #define TR_SRC_TIMER                   "Тмр"
+#define TR_SRC_PERIODIC_UPCNT          "PTm"	/* use english */
 
 #define TR_VTMRMODES                   "OFF","ON","Strt","THs","TH%","THt"	/* use english */
 #define TR_VTRAINER_MASTER_OFF         "OFF"

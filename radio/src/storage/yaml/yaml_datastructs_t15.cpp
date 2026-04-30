@@ -120,6 +120,14 @@ const struct YamlIdStr enum_MixSources[] = {
   {  MIXSRC_TX_VOLTAGE, "TX_VOLTAGE"  },
   {  MIXSRC_TX_TIME, "TX_TIME"  },
   {  MIXSRC_TX_GPS, "TX_GPS"  },
+  {  MIXSRC_PERIODIC_UPCNT_10S,  "PT_10S"  },
+  {  MIXSRC_PERIODIC_UPCNT_5S,   "PT_5S"  },
+  {  MIXSRC_PERIODIC_UPCNT_3S,   "PT_3S"  },
+  {  MIXSRC_PERIODIC_UPCNT_2S,   "PT_2S"  },
+  {  MIXSRC_PERIODIC_UPCNT_1HZ,  "PT_1HZ"  },
+  {  MIXSRC_PERIODIC_UPCNT_2HZ,  "PT_2HZ"  },
+  {  MIXSRC_PERIODIC_UPCNT_5HZ,  "PT_5HZ"  },
+  {  MIXSRC_PERIODIC_UPCNT_10HZ, "PT_10HZ"  },
   {  0, NULL  }
 };
 const struct YamlIdStr enum_LogicalSwitchesFunctions[] = {

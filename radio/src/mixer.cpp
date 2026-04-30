@@ -503,7 +503,21 @@ getvalue_t _getValue(mixsrc_t i, bool* valid)
   } else if (i <= MIXSRC_LAST_TIMER) {
     return timersStates[i - MIXSRC_FIRST_TIMER].val;
   }
-
+  else if (i <= MIXSRC_LAST_PERIODIC_UPCNT) {
+    uint32_t now_ms = timersGetMsTick();
+    uint32_t v = now_ms;
+    switch (i) {
+      case MIXSRC_PERIODIC_UPCNT_10S:  v %= 10000; break;
+      case MIXSRC_PERIODIC_UPCNT_5S:   v %= 5000; break;
+      case MIXSRC_PERIODIC_UPCNT_3S:   v %= 3000; break;
+      case MIXSRC_PERIODIC_UPCNT_2S:   v %= 2000; break;
+      case MIXSRC_PERIODIC_UPCNT_1HZ:  v %= 1000; break;
+      case MIXSRC_PERIODIC_UPCNT_2HZ:  v %= 500; break;
+      case MIXSRC_PERIODIC_UPCNT_5HZ:  v %= 200; break;
+      case MIXSRC_PERIODIC_UPCNT_10HZ: v %= 100; break;
+    }
+    return v;
+  }
   else if (i <= MIXSRC_LAST_TELEM) {
     if (IS_FAI_FORBIDDEN(i)) {
       if (valid != nullptr) *valid = false;

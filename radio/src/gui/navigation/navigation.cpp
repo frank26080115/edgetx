@@ -122,6 +122,7 @@ inline int showPopupMenus(event_t event, int newval, int i_min, int i_max,
       addPopupItem(i_min, i_max, MIXSRC_FIRST_TRAINER, MIXSRC_LAST_TRAINER, isValueAvailable, STR_MENU_TRAINER);
       if (i_min <= MIXSRC_FIRST_CH && i_max >= MIXSRC_FIRST_CH)            POPUP_MENU_ADD_ITEM(STR_MENU_CHANNELS);
       addPopupItem(i_min, i_max, MIXSRC_FIRST_GVAR, MIXSRC_LAST_GVAR, isValueAvailable, STR_MENU_GVARS);
+      addPopupItem(i_min, i_max, MIXSRC_FIRST_PERIODIC_UPCNT, MIXSRC_LAST_PERIODIC_UPCNT, isValueAvailable, STR_MENU_PERIODIC_UPCNT);
 
       if (modelTelemetryEnabled() && i_min <= MIXSRC_FIRST_TELEM && i_max >= MIXSRC_FIRST_TELEM) {
         for (int i = 0; i < MAX_TELEMETRY_SENSORS; i++) {

@@ -211,6 +211,7 @@
 #define TR_SRC_TIME                    "Čas"
 #define TR_SRC_GPS                     "GPS"
 #define TR_SRC_TIMER                   "Čas"
+#define TR_SRC_PERIODIC_UPCNT          "PTm"
 
 #define TR_VTMRMODES                   "VYP","ZAP","Strt","Pln>","Pln%","Pln*"
 #define TR_VTRAINER_MASTER_OFF         "OFF"

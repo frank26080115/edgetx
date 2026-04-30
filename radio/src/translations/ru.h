@@ -206,6 +206,7 @@
 #define TR_SRC_TIME                    "Время"
 #define TR_SRC_GPS                     "GPS"
 #define TR_SRC_TIMER                   "ТМР"
+#define TR_SRC_PERIODIC_UPCNT          "PTm"
 
 #define TR_VTMRMODES                   "Вык","Вкл","Strt","THs","TH%","THt"
 #define TR_VTRAINER_MASTER_OFF         "Вык"
