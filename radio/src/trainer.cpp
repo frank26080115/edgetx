@@ -23,6 +23,10 @@
 
 #include "edgetx.h"
 
+#if defined(RADIO_MT12) && !defined(SIMU)
+#include "targets/common/arm/stm32/stm32_tim3serial_driver.h"
+#endif
+
 // Timer gets decremented in per10ms()
 #define TRAINER_IN_VALID_TIMEOUT 100 // 1s
 
@@ -101,6 +105,14 @@ void stopTrainer()
       trainer_stop_dsc();
       break;
 
+#if defined(RADIO_MT12) && !defined(SIMU)
+    case TRAINER_MODE_MASTER_JSBUS:
+    case TRAINER_MODE_MASTER_JSBUS_INVERTED:
+      stm32_tim3serial_stop();
+      trainerSetTimer(0);
+      break;
+#endif
+
     case TRAINER_MODE_MASTER_SERIAL:
       sbusAuxSetEnabled(false);
       break;
@@ -133,6 +145,15 @@ void checkTrainerSettings()
       case TRAINER_MODE_MASTER_TRAINER_JACK:
         trainer_init_dsc_in();
         break;
+
+#if defined(RADIO_MT12) && !defined(SIMU)
+      case TRAINER_MODE_MASTER_JSBUS:
+      case TRAINER_MODE_MASTER_JSBUS_INVERTED:
+        trainerSetTimer(0);
+        stm32_tim3serial_start(
+            requiredTrainerMode == TRAINER_MODE_MASTER_JSBUS_INVERTED);
+        break;
+#endif
 
       case TRAINER_MODE_SLAVE:
         trainer_init_dsc_out();

@@ -1093,6 +1093,15 @@ bool isRfProtocolAvailable(int protocol)
 
 bool isTrainerModeAvailable(int mode)
 {
+  if (mode == TRAINER_MODE_MASTER_JSBUS ||
+      mode == TRAINER_MODE_MASTER_JSBUS_INVERTED) {
+#if defined(RADIO_MT12)
+    return trainer_dsc_available();
+#else
+    return false;
+#endif
+  }
+
 #if defined(PCBX9E)
   if (g_eeGeneral.bluetoothMode &&
       mode == TRAINER_MODE_MASTER_SBUS_EXTERNAL_MODULE) {

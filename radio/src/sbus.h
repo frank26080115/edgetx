@@ -24,6 +24,7 @@
 #include "hal/serial_driver.h"
 
 #define SBUS_BAUDRATE         100000
+#define SBUS_FRAME_SIZE       25
 
 // SBUS serial driver + context
 void sbusSetReceiveCtx(void* ctx, const etx_serial_driver_t* drv);
@@ -35,3 +36,6 @@ void sbusAuxFrameReceived(void* param);
 void sbusAuxSetEnabled(bool enabled);
 
 void sbusFrameReceived(void* param);
+
+// Validate an SBUS frame and publish its channels to the trainer input.
+void sbusProcessTrainerFrame(const uint8_t* frame, uint32_t size);

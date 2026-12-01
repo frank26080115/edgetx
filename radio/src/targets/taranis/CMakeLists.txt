@@ -647,6 +647,12 @@ add_library(board OBJECT EXCLUDE_FROM_ALL
 )
 set(FIRMWARE_SRC ${FIRMWARE_SRC} $<TARGET_OBJECTS:board>)
 
+if(FLAVOUR STREQUAL mt12)
+  target_sources(board PRIVATE
+    targets/common/arm/stm32/stm32_tim3serial_driver.cpp
+  )
+endif()
+
 if(BIND_KEY)
   add_definitions(-DBIND_KEY)
   target_sources(board PRIVATE ${TARGET_SRC_DIR}/bind_button_driver.cpp)

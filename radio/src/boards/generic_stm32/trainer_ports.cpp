@@ -30,6 +30,10 @@
 
 #include "hal.h"
 
+#if defined(RADIO_MT12)
+#include "stm32_tim3serial_driver.h"
+#endif
+
 __WEAK void board_trainer_init()
 {
 #if defined(TRAINER_DETECT_GPIO)
@@ -135,7 +139,13 @@ void trainer_stop_module_cppm()
 }
 
 #if defined(TRAINER_TIMER_IRQHandler)
-extern "C" void TRAINER_TIMER_IRQHandler() { trainer_timer_isr(); }
+extern "C" void TRAINER_TIMER_IRQHandler()
+{
+#if defined(RADIO_MT12)
+  if (stm32_tim3serial_irq()) return;
+#endif
+  trainer_timer_isr();
+}
 #endif
 
 #if defined(TRAINER_MODULE_CPPM_TIMER_IRQHandler) && \

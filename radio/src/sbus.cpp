@@ -24,7 +24,6 @@
 #include "edgetx.h"
 #include "timers_driver.h"
 
-#define SBUS_FRAME_SIZE 25
 #define SBUS_START_BYTE 0x0F
 #define SBUS_END_BYTE 0x00
 #define SBUS_FLAGS_IDX 23
@@ -39,8 +38,6 @@
 static const etx_serial_driver_t* _sbus_drv = nullptr;
 static void* _sbus_ctx = nullptr;
 static bool _sbus_aux_enabled = false;
-
-static void sbusProcessFrame(int16_t* pulses, uint8_t* sbus, uint32_t size);
 
 void sbusSetReceiveCtx(void* ctx, const etx_serial_driver_t* drv)
 {
@@ -71,11 +68,11 @@ void sbusFrameReceived(void*)
   int received = _sbus_drv->copyRxBuffer(_sbus_ctx, frame, SBUS_FRAME_SIZE);
   if (received < 0) return;
 
-  sbusProcessFrame(trainerInput, frame, received);
+  sbusProcessTrainerFrame(frame, received);
 }
 
 // Range for pulses (ppm input) is [-512:+512]
-static void sbusProcessFrame(int16_t* pulses, uint8_t* sbus, uint32_t size)
+void sbusProcessTrainerFrame(const uint8_t* sbus, uint32_t size)
 {
   if (size != SBUS_FRAME_SIZE || sbus[0] != SBUS_START_BYTE ||
       sbus[SBUS_FRAME_SIZE - 1] != SBUS_END_BYTE) {
@@ -88,6 +85,7 @@ static void sbusProcessFrame(int16_t* pulses, uint8_t* sbus, uint32_t size)
 
   sbus++;  // skip start byte
 
+  int16_t* pulses = trainerInput;
   uint32_t inputbitsavailable = 0;
   uint32_t inputbits = 0;
   for (uint32_t i = 0; i < MAX_TRAINER_CHANNELS; i++) {

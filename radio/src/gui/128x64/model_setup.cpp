@@ -34,6 +34,39 @@
 #include "storage/sdcard_common.h"
 #include "storage/modelslist.h"
 
+#if defined(RADIO_MT12)
+  #include <algorithm>
+
+// Keep the saved mode IDs stable while grouping the three jack modes.
+static constexpr TrainerMode trainerModeOrder[] = {
+    TRAINER_MODE_OFF,
+    TRAINER_MODE_MASTER_TRAINER_JACK,
+    TRAINER_MODE_MASTER_JSBUS,
+    TRAINER_MODE_MASTER_JSBUS_INVERTED,
+    TRAINER_MODE_SLAVE,
+    TRAINER_MODE_MASTER_SBUS_EXTERNAL_MODULE,
+    TRAINER_MODE_MASTER_CPPM_EXTERNAL_MODULE,
+    TRAINER_MODE_MASTER_SERIAL,
+    TRAINER_MODE_MASTER_BLUETOOTH,
+    TRAINER_MODE_SLAVE_BLUETOOTH,
+    TRAINER_MODE_MULTI,
+    TRAINER_MODE_CRSF,
+};
+
+static uint8_t editTrainerMode(event_t event, uint8_t mode)
+{
+  constexpr int count = sizeof(trainerModeOrder) / sizeof(trainerModeOrder[0]);
+  const auto end = trainerModeOrder + count;
+  const auto current = std::find(trainerModeOrder, end, mode);
+  const int index = checkIncDec(event, current == end ? 0 : current - trainerModeOrder,
+                                0, count - 1, EE_MODEL, [](int index) {
+    return index >= 0 && index < count &&
+           isTrainerModeAvailable(trainerModeOrder[index]);
+  });
+  return trainerModeOrder[index];
+}
+#endif
+
 #if defined(CROSSFIRE)
   #include "telemetry/crossfire.h"
 #endif
@@ -1750,7 +1783,11 @@ void menuModelSetup(event_t event)
         lcdDrawTextIndented(y, STR_MODE);
         lcdDrawTextAtIndex(MODEL_SETUP_2ND_COLUMN, y, STR_VTRAINERMODES, g_model.trainerData.mode, attr);
         if (attr) {
+#if defined(RADIO_MT12)
+          g_model.trainerData.mode = editTrainerMode(event, g_model.trainerData.mode);
+#else
           g_model.trainerData.mode = checkIncDec(event, g_model.trainerData.mode, TRAINER_MODE_MIN(), TRAINER_MODE_MAX(), EE_MODEL, isTrainerModeAvailable);
+#endif
 #if defined(BLUETOOTH)
           if (checkIncDec_Ret) {
             bluetooth.state = BLUETOOTH_STATE_OFF;
