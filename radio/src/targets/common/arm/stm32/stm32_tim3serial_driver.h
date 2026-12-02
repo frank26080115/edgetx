@@ -13,9 +13,8 @@
 
 #pragma once
 
-// Receive SBUS on the MT12 trainer jack (PC8 / TIM3_CH3).
-// Inverted reception expects the signal at PC8 to idle low.
-void stm32_tim3serial_start(bool inverted);
+// Receive SBUS with automatic polarity detection on PC8 / TIM3_CH3.
+void stm32_tim3serial_start();
 void stm32_tim3serial_stop();
 
 // Called by the shared TIM3 handler. Returns true when this driver owns TIM3.

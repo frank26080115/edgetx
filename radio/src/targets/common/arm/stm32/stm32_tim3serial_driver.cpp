@@ -28,9 +28,14 @@ constexpr uint16_t idleTicks = characterTicks + 1;  // Just over 120 us
 constexpr uint16_t maxBurstTicks = 2 * SBUS_FRAME_SIZE * characterTicks;
 constexpr uint16_t bufferSize = 512;
 constexpr uint16_t bufferMask = bufferSize - 1;
+constexpr uint8_t receiveErrorLimit = 10;
 
 static_assert(TRAINER_TIMER_FREQ % timerHz == 0);
 static_assert(TRAINER_IN_TIMER_Channel == LL_TIM_CHANNEL_CH3);
+
+enum class Polarity { Unknown, NonInverted, Inverted };
+Polarity polarity;
+uint8_t consecutiveErrors;
 
 // The LCD owns DMA1 Stream 7, the only DMA request for TIM3_CH3. The
 // capture IRQ drains CCR3 into the ring without having to time the edges
@@ -42,7 +47,7 @@ uint16_t edgeCount;
 uint16_t lastEdge;
 bool burstPending;
 bool discardBurst;
-bool inverted;
+bool firstEdgeHigh;
 volatile bool active;
 
 uint16_t elapsed(uint16_t now, uint16_t then)
@@ -50,10 +55,9 @@ uint16_t elapsed(uint16_t now, uint16_t then)
   return uint16_t(now - then);
 }
 
-bool lineIsIdle()
+bool lineIsHigh()
 {
-  const bool high = gpio_read(TRAINER_IN_GPIO) != 0;
-  return high != inverted;
+  return gpio_read(TRAINER_IN_GPIO) != 0;
 }
 
 void resetBurst()
@@ -65,7 +69,7 @@ void resetBurst()
 
 // Resync at each start bit and sample at the center of each bit. The first
 // edge went from idle to start, so subsequent timestamps alternate levels
-// regardless of the configured physical polarity.
+// regardless of the physical polarity.
 bool decodeBurst(uint8_t (&frame)[SBUS_FRAME_SIZE])
 {
   const uint16_t origin = edgeTimestamps[burstStart];
@@ -105,14 +109,46 @@ bool decodeBurst(uint8_t (&frame)[SBUS_FRAME_SIZE])
   return edge == edgeCount;
 }
 
+void noteReceiveError()
+{
+  if (polarity != Polarity::Unknown && ++consecutiveErrors >= receiveErrorLimit) {
+    polarity = Polarity::Unknown;
+    consecutiveErrors = 0;
+  }
+}
+
+void finishBurst()
+{
+  // A run longer than an entire 8E2 character is the inter-frame idle
+  // candidate. Verify the start direction and decode the frame before
+  // trusting that level, since noise or a partial startup frame can also
+  // end with a long run.
+  const bool idleHigh = lineIsHigh();
+  const auto detected = idleHigh ? Polarity::NonInverted : Polarity::Inverted;
+  if (!discardBurst && edgeCount && !(edgeCount & 1) &&
+      firstEdgeHigh != idleHigh &&
+      (polarity == Polarity::Unknown || polarity == detected)) {
+    uint8_t frame[SBUS_FRAME_SIZE];
+    if (decodeBurst(frame) && sbusProcessTrainerFrame(frame, sizeof(frame))) {
+      polarity = detected;
+      consecutiveErrors = 0;
+      return;
+    }
+  }
+  noteReceiveError();
+}
+
 void recordEdge(uint16_t timestamp, bool overcapture)
 {
-  if (!burstPending || elapsed(timestamp, lastEdge) >= idleTicks) {
+  if (burstPending && elapsed(timestamp, lastEdge) >= idleTicks) {
     // If an IRQ was delayed past the idle gap, the new edge belongs to a
-    // different burst. Start over without mixing the two frames.
+    // different burst. Count the unfinished burst before starting over.
+    noteReceiveError();
+    resetBurst();
+  }
+  if (!burstPending) {
     burstStart = writeIndex;
-    edgeCount = 0;
-    discardBurst = lineIsIdle();  // The first edge must be a start bit.
+    firstEdgeHigh = lineIsHigh();
     burstPending = true;
   }
   if (overcapture || edgeCount == bufferSize ||
@@ -132,9 +168,10 @@ void recordEdge(uint16_t timestamp, bool overcapture)
 }
 }  // namespace
 
-void stm32_tim3serial_start(bool invert)
+void stm32_tim3serial_start()
 {
-  inverted = invert;
+  polarity = Polarity::Unknown;
+  consecutiveErrors = 0;
   writeIndex = 0;
   resetBurst();
 
@@ -146,8 +183,8 @@ void stm32_tim3serial_start(bool invert)
   timerInit.Autoreload = UINT16_MAX;
   LL_TIM_Init(TRAINER_TIMER, &timerInit);
 
-  const auto inputMode = inverted ? GPIO_IN_PD : GPIO_IN_PU;
-  gpio_init(TRAINER_IN_GPIO, inputMode, GPIO_PIN_SPEED_MEDIUM);
+  // The attached transmitter drives either idle polarity.
+  gpio_init(TRAINER_IN_GPIO, GPIO_IN, GPIO_PIN_SPEED_MEDIUM);
   gpio_set_af(TRAINER_IN_GPIO, TRAINER_GPIO_AF);
 
   LL_TIM_IC_InitTypeDef captureInit;
@@ -197,10 +234,7 @@ bool stm32_tim3serial_irq()
   if (!LL_TIM_IsActiveFlag_CC3(TRAINER_TIMER) && burstPending &&
       elapsed(LL_TIM_GetCounter(TRAINER_TIMER), lastEdge) >= idleTicks) {
     LL_TIM_DisableIT_CC1(TRAINER_TIMER);
-    if (!discardBurst && edgeCount && !(edgeCount & 1) && lineIsIdle()) {
-      uint8_t frame[SBUS_FRAME_SIZE];
-      if (decodeBurst(frame)) sbusProcessTrainerFrame(frame, sizeof(frame));
-    }
+    finishBurst();
     resetBurst();
   }
   return true;

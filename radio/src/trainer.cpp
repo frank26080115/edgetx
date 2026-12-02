@@ -107,7 +107,6 @@ void stopTrainer()
 
 #if defined(RADIO_MT12) && !defined(SIMU)
     case TRAINER_MODE_MASTER_JSBUS:
-    case TRAINER_MODE_MASTER_JSBUS_INVERTED:
       stm32_tim3serial_stop();
       trainerSetTimer(0);
       break;
@@ -148,10 +147,8 @@ void checkTrainerSettings()
 
 #if defined(RADIO_MT12) && !defined(SIMU)
       case TRAINER_MODE_MASTER_JSBUS:
-      case TRAINER_MODE_MASTER_JSBUS_INVERTED:
         trainerSetTimer(0);
-        stm32_tim3serial_start(
-            requiredTrainerMode == TRAINER_MODE_MASTER_JSBUS_INVERTED);
+        stm32_tim3serial_start();
         break;
 #endif
 

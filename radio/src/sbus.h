@@ -37,5 +37,5 @@ void sbusAuxSetEnabled(bool enabled);
 
 void sbusFrameReceived(void* param);
 
-// Validate an SBUS frame and publish its channels to the trainer input.
-void sbusProcessTrainerFrame(const uint8_t* frame, uint32_t size);
+// Return true for a well-formed frame. Publish channels only when usable.
+bool sbusProcessTrainerFrame(const uint8_t* frame, uint32_t size);

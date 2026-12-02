@@ -72,15 +72,16 @@ void sbusFrameReceived(void*)
 }
 
 // Range for pulses (ppm input) is [-512:+512]
-void sbusProcessTrainerFrame(const uint8_t* sbus, uint32_t size)
+bool sbusProcessTrainerFrame(const uint8_t* sbus, uint32_t size)
 {
   if (size != SBUS_FRAME_SIZE || sbus[0] != SBUS_START_BYTE ||
       sbus[SBUS_FRAME_SIZE - 1] != SBUS_END_BYTE) {
-    return;  // not a valid SBUS frame
+    return false;
   }
   if ((sbus[SBUS_FLAGS_IDX] & (1 << SBUS_FAILSAFE_BIT)) ||
       (sbus[SBUS_FLAGS_IDX] & (1 << SBUS_FRAMELOST_BIT))) {
-    return;  // SBUS invalid frame or failsafe mode
+    // These flags describe the link, while the frame itself is well formed.
+    return true;
   }
 
   sbus++;  // skip start byte
@@ -99,4 +100,5 @@ void sbusProcessTrainerFrame(const uint8_t* sbus, uint32_t size)
   }
 
   trainerResetTimer();
+  return true;
 }

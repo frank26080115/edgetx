@@ -1093,8 +1093,7 @@ bool isRfProtocolAvailable(int protocol)
 
 bool isTrainerModeAvailable(int mode)
 {
-  if (mode == TRAINER_MODE_MASTER_JSBUS ||
-      mode == TRAINER_MODE_MASTER_JSBUS_INVERTED) {
+  if (mode == TRAINER_MODE_MASTER_JSBUS) {
 #if defined(RADIO_MT12)
     return trainer_dsc_available();
 #else
